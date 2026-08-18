@@ -1,289 +1,736 @@
 # Expense Tracker
 
-A full-stack personal finance application for tracking income and expenses, with analytics dashboards and secure user authentication. Built as a portfolio-ready MERN-style project using React, Node.js, Express, and MongoDB.
+A full-stack personal finance application for tracking income and expenses, managing transactions, and visualizing financial data through analytics dashboards.
+
+Built as a portfolio-ready full-stack project using **React, Node.js, Express.js, and MongoDB** with JWT-based authentication and a layered backend architecture.
+
+---
 
 ## Features
 
 ### Authentication
-- User registration and login with JWT
-- Password hashing with bcrypt (12 salt rounds)
-- Protected API routes and frontend routes
-- Session expiry handling with redirect to login
+
+* User registration and login
+* JWT-based authentication
+* Password hashing with bcrypt
+* Protected API routes
+* Protected frontend routes
+* Session expiry handling with automatic redirect to login
+* User profile management
 
 ### Transaction Management
-- Create, read, update, and delete transactions
-- Income and expense types with dedicated category lists
-- Filter by type, category, and date range
-- Search transactions by title or description
-- Pagination and sorting (date, amount, created date)
+
+* Create, read, update, and delete transactions
+* Separate income and expense transaction types
+* Dedicated income and expense categories
+* Filter transactions by:
+
+  * Type
+  * Category
+  * Date range
+* Search transactions by title or description
+* Pagination
+* Sorting by date, amount, and creation date
+* Delete confirmation
 
 ### Analytics Dashboard
-- Total income, total expenses, and current balance
-- Monthly income vs expense bar chart (filterable by year)
-- Yearly income vs expense summary
-- Category-wise spending and income pie charts
-- Income vs expense comparison chart
-- Recent transactions list
+
+* Total income
+* Total expenses
+* Current balance
+* Monthly income vs. expense analysis
+* Yearly income vs. expense summary
+* Category-wise income and expense breakdown
+* Income vs. expense comparison
+* Recent transactions
+* Year-based analytics filtering
+
+Analytics calculations are performed on the backend using MongoDB aggregation pipelines, with only the required aggregated data returned to the frontend.
 
 ### User Experience
-- Responsive layout with mobile-friendly transaction cards
-- Loading, error, and empty states across all pages
-- Form validation on client and server
-- Delete confirmation modal
+
+* Responsive design
+* Mobile-friendly transaction cards
+* Reusable UI components
+* Loading states
+* Error states
+* Empty states
+* Client-side form validation
+* Server-side request validation
+* Error boundary handling
+* Protected and guest-only routes
 
 ---
 
 ## Tech Stack
 
-| Layer | Technologies |
-|-------|-------------|
-| Frontend | React 18, Vite, React Router, Axios, Recharts |
-| Backend | Node.js, Express.js |
-| Database | MongoDB, Mongoose |
-| Auth | JWT, bcryptjs |
-| Security | Helmet, CORS, express-rate-limit, express-mongo-sanitize |
-| Validation | express-validator |
+| Layer          | Technologies                                             |
+| -------------- | -------------------------------------------------------- |
+| Frontend       | React, Vite, React Router, Axios, Recharts               |
+| Backend        | Node.js, Express.js                                      |
+| Database       | MongoDB, Mongoose                                        |
+| Authentication | JWT, bcryptjs                                            |
+| Security       | Helmet, CORS, express-rate-limit, express-mongo-sanitize |
+| Validation     | express-validator                                        |
+| Development    | npm, Git, GitHub                                         |
 
 ---
 
 ## Architecture
 
-```
+The project follows a modular full-stack architecture.
+
+```text
 Expense-Tracker/
-├── backend/                    # REST API (MVC / layered)
+│
+├── backend/
 │   └── src/
-│       ├── config/             # Database & env validation
-│       ├── constants/          # Categories, pagination defaults
-│       ├── controllers/        # HTTP handlers
-│       ├── middleware/         # Auth, validation, error handling
-│       ├── models/             # Mongoose schemas
-│       ├── routes/             # Express route definitions
-│       ├── services/           # Business logic & aggregations
-│       ├── utils/              # JWT, filters, helpers
+│       ├── config/             # Database and environment configuration
+│       ├── constants/          # Application constants and categories
+│       ├── controllers/        # HTTP request handlers
+│       ├── middleware/         # Authentication, validation and error handling
+│       ├── models/             # Mongoose database schemas
+│       ├── routes/             # Express API routes
+│       ├── services/           # Business logic and analytics
+│       ├── utils/              # JWT, filters and helper functions
 │       └── validators/         # Request validation rules
 │
-└── frontend/                   # React SPA
+└── frontend/
     └── src/
-        ├── components/         # Reusable UI, charts, layout
-        ├── context/            # Auth state
-        ├── pages/              # Route-level views
-        ├── services/           # API calls (Axios)
-        └── utils/              # Formatters, constants
+        ├── components/         # Reusable UI and chart components
+        ├── context/            # Authentication state management
+        ├── pages/              # Route-level pages
+        ├── services/           # API service functions
+        ├── config/             # Frontend configuration
+        └── utils/              # Constants and formatting utilities
 ```
 
-**Request flow (backend):**
-```
-Route → Validator → Controller → Service → Model → MongoDB
+### Backend Request Flow
+
+```text
+Route
+  ↓
+Validator
+  ↓
+Controller
+  ↓
+Service
+  ↓
+Model
+  ↓
+MongoDB
 ```
 
-**Analytics:** MongoDB aggregation pipelines compute totals, monthly/yearly breakdowns, and category summaries server-side — only aggregated results are sent to the client.
+This separation keeps HTTP handling, validation, business logic, and database operations organized independently.
 
 ---
 
-## Setup Instructions
+## Project Structure
+
+### Backend
+
+```text
+backend/
+├── src/
+│   ├── config/
+│   │   ├── db.js
+│   │   └── env.js
+│   │
+│   ├── constants/
+│   │   ├── analytics.js
+│   │   ├── categories.js
+│   │   └── transaction.js
+│   │
+│   ├── controllers/
+│   │   ├── analyticsController.js
+│   │   ├── authController.js
+│   │   └── transactionController.js
+│   │
+│   ├── middleware/
+│   │   ├── auth.js
+│   │   ├── errorHandler.js
+│   │   └── validate.js
+│   │
+│   ├── models/
+│   │   ├── Transaction.js
+│   │   └── User.js
+│   │
+│   ├── routes/
+│   │   ├── analyticsRoutes.js
+│   │   ├── authRoutes.js
+│   │   └── transactionRoutes.js
+│   │
+│   ├── services/
+│   │   ├── analyticsService.js
+│   │   ├── authService.js
+│   │   └── transactionService.js
+│   │
+│   ├── utils/
+│   │   ├── ApiError.js
+│   │   ├── asyncHandler.js
+│   │   ├── buildTransactionFilter.js
+│   │   ├── categoryValidation.js
+│   │   ├── helpers.js
+│   │   └── jwt.js
+│   │
+│   └── validators/
+│       ├── analyticsValidator.js
+│       ├── authValidator.js
+│       └── transactionValidator.js
+│
+├── .env.example
+├── .gitignore
+├── package.json
+└── package-lock.json
+```
+
+### Frontend
+
+```text
+frontend/
+├── src/
+│   ├── components/
+│   │   ├── analytics/
+│   │   ├── auth/
+│   │   ├── layout/
+│   │   ├── transactions/
+│   │   └── ui/
+│   │
+│   ├── config/
+│   ├── context/
+│   ├── pages/
+│   ├── services/
+│   ├── utils/
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+│
+├── .env.example
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.js
+```
+
+---
+
+## Getting Started
 
 ### Prerequisites
-- Node.js 18+
-- MongoDB (local instance or MongoDB Atlas)
 
-### 1. Clone and install
+Make sure the following are installed:
+
+* Node.js 18 or higher
+* npm
+* MongoDB local installation **or** a MongoDB Atlas account
+* Git
+
+---
+
+## Installation
+
+### 1. Clone the Repository
 
 ```bash
 git clone <repository-url>
 cd Expense-Tracker
-
-cd backend && npm install
-cd ../frontend && npm install
 ```
 
-### 2. Configure environment variables
+### 2. Install Backend Dependencies
 
-**Backend** — copy and edit:
 ```bash
 cd backend
-cp .env.example .env
+npm install
 ```
 
-**Frontend** — copy and edit (optional for local dev):
+### 3. Install Frontend Dependencies
+
 ```bash
-cd frontend
-cp .env.example .env
+cd ../frontend
+npm install
 ```
 
-### 3. Start MongoDB
+---
 
-Ensure MongoDB is running locally, or update `MONGODB_URI` in `backend/.env` to your Atlas connection string.
+## Environment Configuration
 
-Generate a secure JWT secret:
+Environment files containing secrets are intentionally excluded from Git.
+
+The repository includes `.env.example` files that show the required variables.
+
+### Backend
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Copy `.env.example` and create a `.env` file.
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Then open `backend/.env` and configure the variables.
+
+Example:
+
+```env
+NODE_ENV=development
+PORT=5000
+MONGODB_URI=mongodb://localhost:27017/expense-tracker
+JWT_SECRET=your_secure_jwt_secret
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+```
+
+### Frontend
+
+Navigate to the frontend directory:
+
+```bash
+cd ../frontend
+```
+
+Copy `.env.example`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+For local development, `VITE_API_URL` can remain empty if the Vite development proxy is configured.
+
+Example:
+
+```env
+VITE_API_URL=
+```
+
+For production, set it to your deployed backend API URL:
+
+```env
+VITE_API_URL=https://your-api-domain.com/api
+```
+
+> **Never commit your actual `.env` files to GitHub.** They may contain database credentials and authentication secrets.
+
+---
+
+## MongoDB Configuration
+
+The application supports both:
+
+### Local MongoDB
+
+Use a local MongoDB connection string:
+
+```env
+MONGODB_URI=mongodb://localhost:27017/expense-tracker
+```
+
+Make sure your MongoDB server is running before starting the backend.
+
+### MongoDB Atlas
+
+You can also use MongoDB Atlas for a managed cloud MongoDB deployment.
+
+Set the Atlas connection string in:
+
+```text
+backend/.env
+```
+
+Example:
+
+```env
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/<database>
+```
+
+Do not commit this connection string to GitHub.
+
+---
+
+## Generate a Secure JWT Secret
+
+A secure random JWT secret can be generated using Node.js:
+
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-### 4. Run the application
+Copy the generated value into:
 
-**Terminal 1 — Backend:**
+```env
+JWT_SECRET=your_generated_secret
+```
+
+---
+
+## Running the Application
+
+The application consists of two development servers.
+
+### Terminal 1 — Backend
+
 ```bash
 cd backend
 npm run dev
 ```
 
-**Terminal 2 — Frontend:**
+Backend API:
+
+```text
+http://localhost:5000
+```
+
+Health check:
+
+```text
+http://localhost:5000/api/health
+```
+
+### Terminal 2 — Frontend
+
 ```bash
 cd frontend
 npm run dev
 ```
 
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:5000
-- Health check: http://localhost:5000/api/health
+Frontend:
 
-In development, the Vite dev server proxies `/api` requests to the backend automatically.
-
----
-
-## Environment Variables
-
-### Backend (`backend/.env`)
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `NODE_ENV` | No | `development` or `production` (default: development) |
-| `PORT` | No | Server port (default: 5000) |
-| `MONGODB_URI` | Yes | MongoDB connection string |
-| `JWT_SECRET` | Yes | Secret key for JWT signing (min 32 characters) |
-| `JWT_EXPIRES_IN` | No | Token expiry (default: `7d`) |
-| `CLIENT_URL` | Yes in production | Frontend URL for CORS (e.g. `http://localhost:5173`) |
-
-### Frontend (`frontend/.env`)
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `VITE_API_URL` | No | API base URL. Leave empty in dev to use Vite proxy. Set to backend URL in production (e.g. `https://api.example.com/api`) |
-
----
-
-## API Overview
-
-All protected endpoints require:
+```text
+http://localhost:5173
 ```
+
+During development, the Vite development server proxies API requests to the backend.
+
+---
+
+# API Documentation
+
+All protected endpoints require authentication.
+
+```http
 Authorization: Bearer <token>
 ```
 
-### Auth — `/api/auth`
+---
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/register` | No | Register a new user |
-| POST | `/login` | No | Login and receive JWT |
-| GET | `/profile` | Yes | Get current user profile |
+## Authentication API
 
-### Transactions — `/api/transactions`
+Base URL:
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | `/categories` | Yes | List income/expense categories |
-| GET | `/summary` | Yes | Income/expense totals and balance |
-| GET | `/` | Yes | List transactions (filter, search, paginate, sort) |
-| POST | `/` | Yes | Create a transaction |
-| GET | `/:id` | Yes | Get a single transaction |
-| PUT | `/:id` | Yes | Update a transaction |
-| DELETE | `/:id` | Yes | Delete a transaction |
+```text
+/api/auth
+```
 
-**List query params:** `type`, `category`, `search`, `startDate`, `endDate`, `page`, `limit`, `sortBy`, `sortOrder`
+| Method | Endpoint    | Authentication | Description                    |
+| ------ | ----------- | -------------- | ------------------------------ |
+| POST   | `/register` | No             | Register a new user            |
+| POST   | `/login`    | No             | Authenticate a user            |
+| GET    | `/profile`  | Yes            | Get the current user's profile |
 
-### Analytics — `/api/analytics`
+---
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | `/dashboard` | Yes | Full dashboard data in one request |
-| GET | `/overview` | Yes | Total income, expenses, balance |
-| GET | `/monthly` | Yes | Monthly breakdown (`?year=2026`) |
-| GET | `/yearly` | Yes | Yearly breakdown |
-| GET | `/categories` | Yes | Category breakdown (`?type=income\|expense`) |
-| GET | `/recent` | Yes | Recent transactions (`?limit=10`) |
+## Transaction API
 
-### Health — `/api/health`
+Base URL:
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | `/health` | No | API and database status |
+```text
+/api/transactions
+```
 
-**Response format:**
+| Method | Endpoint      | Authentication | Description                                    |
+| ------ | ------------- | -------------- | ---------------------------------------------- |
+| GET    | `/categories` | Yes            | Get available transaction categories           |
+| GET    | `/summary`    | Yes            | Get income, expense and balance summary        |
+| GET    | `/`           | Yes            | Get transactions with filtering and pagination |
+| POST   | `/`           | Yes            | Create a transaction                           |
+| GET    | `/:id`        | Yes            | Get a single transaction                       |
+| PUT    | `/:id`        | Yes            | Update a transaction                           |
+| DELETE | `/:id`        | Yes            | Delete a transaction                           |
+
+### Transaction Query Parameters
+
+The transaction listing endpoint supports:
+
+```text
+type
+category
+search
+startDate
+endDate
+page
+limit
+sortBy
+sortOrder
+```
+
+Example:
+
+```text
+/api/transactions?type=expense&category=Food&page=1&limit=10
+```
+
+---
+
+## Analytics API
+
+Base URL:
+
+```text
+/api/analytics
+```
+
+| Method | Endpoint      | Authentication | Description                            |
+| ------ | ------------- | -------------- | -------------------------------------- |
+| GET    | `/dashboard`  | Yes            | Get complete dashboard analytics       |
+| GET    | `/overview`   | Yes            | Get income, expense and balance totals |
+| GET    | `/monthly`    | Yes            | Get monthly income and expense data    |
+| GET    | `/yearly`     | Yes            | Get yearly income and expense data     |
+| GET    | `/categories` | Yes            | Get category-wise breakdown            |
+| GET    | `/recent`     | Yes            | Get recent transactions                |
+
+### Analytics Parameters
+
+Monthly analytics:
+
+```text
+/api/analytics/monthly?year=2026
+```
+
+Category analytics:
+
+```text
+/api/analytics/categories?type=expense
+```
+
+Recent transactions:
+
+```text
+/api/analytics/recent?limit=10
+```
+
+---
+
+## Health Check API
+
+| Method | Endpoint      | Authentication | Description                   |
+| ------ | ------------- | -------------- | ----------------------------- |
+| GET    | `/api/health` | No             | Check API and database status |
+
+---
+
+## API Response Format
+
+### Success Response
+
 ```json
 {
   "success": true,
   "message": "Optional message",
-  "data": { }
+  "data": {}
 }
 ```
 
-**Error format:**
+### Error Response
+
 ```json
 {
   "success": false,
   "message": "Error description",
-  "errors": [{ "field": "email", "message": "..." }]
+  "errors": [
+    {
+      "field": "email",
+      "message": "Invalid email"
+    }
+  ]
 }
 ```
 
 ---
 
-## Screenshots
+# Security
 
-> Add screenshots of your running application here for portfolio presentation.
+The application includes several security and validation measures:
 
-| Page | Description |
-|------|-------------|
-| Dashboard | Overview cards, charts, recent transactions |
-| Transactions | Filterable transaction list with pagination |
-| Add Transaction | Income/expense form with category selection |
-| Login / Register | Authentication pages |
+* JWT authentication
+* Password hashing using bcrypt
+* Protected API routes
+* Protected frontend routes
+* Helmet security headers
+* CORS configuration
+* API rate limiting
+* MongoDB query sanitization
+* Request validation using `express-validator`
+* Environment-based configuration
+* Centralized error handling
 
-**Suggested screenshots to capture:**
-1. Dashboard with analytics charts populated
-2. Transactions list with filters applied
-3. Add/Edit transaction form
-4. Mobile responsive view
-
----
-
-## Deployment
-
-### Backend
-
-1. Set production environment variables on your host (Render, Railway, Fly.io, VPS, etc.)
-2. Ensure `NODE_ENV=production`, a strong `JWT_SECRET`, and `CLIENT_URL` pointing to your frontend
-3. Start with:
-   ```bash
-   cd backend
-   npm start
-   ```
-
-### Frontend
-
-1. Set `VITE_API_URL` to your deployed backend URL (e.g. `https://your-api.onrender.com/api`)
-2. Build and deploy static files:
-   ```bash
-   cd frontend
-   npm run build
-   ```
-3. Deploy the `frontend/dist` folder to Netlify, Vercel, or any static host
-4. Configure the static host to redirect all routes to `index.html` (SPA routing)
-
-### MongoDB
-
-Use [MongoDB Atlas](https://www.mongodb.com/atlas) for a free cloud database. Whitelist your server's IP and set `MONGODB_URI` accordingly.
-
-### Production checklist
-
-- [ ] Strong `JWT_SECRET` (32+ random characters)
-- [ ] `CLIENT_URL` set to production frontend domain
-- [ ] `VITE_API_URL` set to production backend URL
-- [ ] MongoDB Atlas IP whitelist configured
-- [ ] HTTPS enabled on both frontend and backend
+Sensitive environment variables such as database credentials and JWT secrets are excluded from version control.
 
 ---
 
-## License
+# Screenshots
 
-MIT
+Screenshots can be added here to showcase the application.
+
+### Dashboard
+
+*Add dashboard screenshot here.*
+
+### Transactions
+
+*Add transactions page screenshot here.*
+
+### Add / Edit Transaction
+
+*Add transaction form screenshot here.*
+
+### Authentication
+
+*Add login/register screenshot here.*
+
+### Mobile Responsive View
+
+*Add mobile screenshot here.*
+
+---
+
+# Deployment
+
+The application can be deployed using separate hosting services for the frontend, backend, and database.
+
+## Backend Deployment
+
+The backend can be deployed on platforms such as:
+
+* Render
+* Railway
+* Fly.io
+* VPS
+
+Configure the following production environment variables:
+
+```env
+NODE_ENV=production
+PORT=5000
+MONGODB_URI=<your-production-mongodb-uri>
+JWT_SECRET=<your-secure-production-secret>
+JWT_EXPIRES_IN=7d
+CLIENT_URL=<your-frontend-url>
+```
+
+Start the backend using:
+
+```bash
+cd backend
+npm start
+```
+
+---
+
+## Frontend Deployment
+
+Build the frontend:
+
+```bash
+cd frontend
+npm run build
+```
+
+This generates the production build in:
+
+```text
+frontend/dist
+```
+
+The frontend can be deployed to platforms such as:
+
+* Vercel
+* Netlify
+* Other static hosting platforms
+
+Set:
+
+```env
+VITE_API_URL=<your-production-backend-api-url>
+```
+
+For example:
+
+```env
+VITE_API_URL=https://your-api-domain.com/api
+```
+
+If using client-side routing, configure the hosting platform to serve `index.html` for frontend routes.
+
+---
+
+## MongoDB Deployment
+
+For production, MongoDB Atlas can be used as the managed database service.
+
+Configure the production `MONGODB_URI` in the backend hosting environment rather than committing it to the repository.
+
+---
+
+# Production Checklist
+
+Before deploying to production:
+
+* [ ] Use a strong randomly generated `JWT_SECRET`
+* [ ] Keep `.env` files out of Git
+* [ ] Configure `MONGODB_URI`
+* [ ] Set `NODE_ENV=production`
+* [ ] Configure `CLIENT_URL`
+* [ ] Configure `VITE_API_URL`
+* [ ] Configure MongoDB Atlas network access
+* [ ] Enable HTTPS
+* [ ] Verify CORS configuration
+* [ ] Test authentication and protected routes
+* [ ] Test transaction CRUD operations
+* [ ] Test analytics endpoints
+* [ ] Test frontend routing after deployment
+
+---
+
+# Future Improvements
+
+Possible future enhancements include:
+
+* Budget management
+* Recurring transactions
+* Export transactions to CSV/PDF
+* Advanced financial reports
+* Custom categories
+* Dark mode
+* Email notifications
+* Financial goals
+* More advanced analytics
+
+---
+
+# License
+
+This project is licensed under the MIT License.
+
+---
+
+## Author
+
+**Yashi**
+
+Built as a full-stack portfolio project demonstrating:
+
+* React frontend development
+* REST API development
+* Node.js and Express.js
+* MongoDB and Mongoose
+* JWT authentication
+* Backend architecture
+* API validation and security
+* Data aggregation and analytics
+* Responsive UI development
