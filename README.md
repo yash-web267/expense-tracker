@@ -232,7 +232,7 @@ Make sure the following are installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/yash-web267/expense-tracker.git
 cd Expense-Tracker
 ```
 
